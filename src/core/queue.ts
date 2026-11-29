@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ValidationError } from './errors.js';
 import type { Idea, IdeaLink, IdeaStatus, LinkKind, NewIdeaInput } from './types.js';
 import { isIdeaStatus, isLinkKind, normalizeTags } from './types.js';
 import type { StoreAdapter } from './store.js';
@@ -11,13 +12,13 @@ export interface SearchOptions {
 
 export async function capture(store: StoreAdapter, input: NewIdeaInput): Promise<Idea> {
   const title = input.title?.trim();
-  if (!title) throw new Error('Idea title is required');
+  if (!title) throw new ValidationError('Idea title is required');
   const now = new Date().toISOString();
   const id = randomUUID();
   const tags = normalizeTags(input.tags ?? []);
   const links = (input.links ?? []).map((l) => {
-    if (!isLinkKind(l.kind)) throw new Error(`Invalid link kind: ${l.kind}`);
-    if (!l.url?.trim()) throw new Error('Link url is required');
+    if (!isLinkKind(l.kind)) throw new ValidationError(`Invalid link kind: ${l.kind}`);
+    if (!l.url?.trim()) throw new ValidationError('Link url is required');
     return { kind: l.kind, label: (l.label ?? '').trim() || l.url, url: l.url.trim() };
   });
   const status: IdeaStatus = input.status && isIdeaStatus(input.status) ? input.status : 'inbox';
@@ -50,7 +51,7 @@ export async function get(store: StoreAdapter, id: string): Promise<Idea | null>
 }
 
 export async function updateStatus(store: StoreAdapter, id: string, status: IdeaStatus): Promise<Idea | null> {
-  if (!isIdeaStatus(status)) throw new Error(`Invalid status: ${status}`);
+  if (!isIdeaStatus(status)) throw new ValidationError(`Invalid status: ${status}`);
   const existing = await store.get(id);
   if (!existing) return null;
   return store.update(id, { status, updatedAt: new Date().toISOString() });
@@ -81,8 +82,8 @@ export async function removeTag(store: StoreAdapter, id: string, tag: string): P
 export async function addLink(store: StoreAdapter, id: string, link: { kind: LinkKind; label: string; url: string }): Promise<Idea | null> {
   const existing = await store.get(id);
   if (!existing) return null;
-  if (!isLinkKind(link.kind)) throw new Error(`Invalid link kind: ${link.kind}`);
-  if (!link.url?.trim()) throw new Error('Link url is required');
+  if (!isLinkKind(link.kind)) throw new ValidationError(`Invalid link kind: ${link.kind}`);
+  if (!link.url?.trim()) throw new ValidationError('Link url is required');
   const newLink: IdeaLink = {
     id: randomUUID(),
     kind: link.kind,

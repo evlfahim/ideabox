@@ -6,3 +6,4 @@ export * from './queue.js';
 export * from './markdown.js';
 export * from './json.js';
 export * from './stats.js';
+export { ValidationError } from './errors.js';

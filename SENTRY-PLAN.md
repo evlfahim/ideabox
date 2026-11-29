@@ -45,4 +45,4 @@ Core logic (capture, status transitions, tags, search, export) lives in a framew
 - [x] 12. Make 'Export queue' respect the active tag/search filter and 'Export tag' respect search
 - [x] 13. Add HTTP endpoints for JSON import/export (and expose add-tag/add-link/delete in the UI)
 - [x] 14. Render status_counts as a proper YAML map in markdown frontmatter
-- [ ] 15. Add a small HTTP smoke test for server.ts and sanitize error responses
+- [x] 15. Add a small HTTP smoke test for server.ts and sanitize error responses

@@ -107,7 +107,7 @@ To build a plugin:
 src/core/        framework-free core (types, store adapter, queue, markdown, json, stats)
 src/server.ts    local HTTP API + static file server (node:http, no framework)
 public/          static web UI (index.html, style.css, app.js)
-test/            vitest suite (unit + store-conformance + sqlite persistence)
+test/            vitest suite (unit + store-conformance + sqlite persistence + HTTP server smoke)
 ```
 
 ## License
