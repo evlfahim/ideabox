@@ -43,3 +43,6 @@ footer { padding: 0 24px 24px; color: #6b7280; font-size: 0.8rem; }
 .stats-status { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
 .stat-pill { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: rgba(127,127,127,0.15); }
 .stats-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.idea-actions { display: flex; gap: 6px; margin-top: 6px; }
+.mini-btn { font-size: 11px; padding: 2px 8px; border-radius: 6px; border: 1px solid #ddd; background: #fafafa; cursor: pointer; }
+.mini-btn:hover { background: #eee; }

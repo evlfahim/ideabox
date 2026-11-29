@@ -48,7 +48,7 @@ npm run build      # emit dist/
 
 1. Type an idea title (and optional body, tags, URL) in the capture box and press **Ctrl+Enter** or click **Capture**.
 2. Browse the queue. Click the status pill on an idea to cycle it (inbox → triaged → doing → done → archived → inbox).
-3. Filter by tag (chips) or search (`/` focuses the search box).
+3. Filter by tag (chips) or search (`/` focuses the search box). Each idea card has **+ tag**, **+ link** and **delete** buttons.
 4. Press **n** to jump straight to the capture box.
 5. Export:
    - **Export queue** — downloads `ideabox-queue.md` (full queue, or the current filter).
@@ -58,7 +58,7 @@ npm run build      # emit dist/
 ## How to export
 
 - **Markdown**: `GET /api/export` (respects the active tag/search filter in the UI), `GET /api/export?tag=<tag>`, `GET /api/export?q=<query>`, `GET /api/export?status=<status>` — all filters combine. Response is a `.md` file with YAML frontmatter (title, generated, total, status counts, tags) and one section per idea (status, tags, links).
-- **JSON**: the core exports the whole queue via `exportQueue(ideas)` / `importQueue(json)` (see below). The web UI currently exposes markdown export; JSON import/export is available through the core API.
+- **JSON**: the web UI has an **Export JSON** button (`GET /api/export/json`) that downloads the whole queue as JSON. Import via `POST /api/import/json` (body = queue JSON, `?replace=true` to replace the queue). The core also exposes `exportQueue(ideas)` / `importQueue(json)` directly.
 
 ## Wrapping core as a plugin
 

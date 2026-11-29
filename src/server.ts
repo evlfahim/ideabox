@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SqliteStore } from './core/sqlite-store.js';
-import { capture, list, cycleStatus } from './core/queue.js';
+import { capture, list, cycleStatus, addTag, removeTag, addLink, removeLink } from './core/queue.js';
+import { exportQueueFromStore, importQueueIntoStore } from './core/json.js';
 import { computeStats } from './core/stats.js';
 import { renderMarkdown } from './core/markdown.js';
 import type { IdeaStatus } from './core/types.js';
@@ -88,6 +89,51 @@ const server = createServer(async (req, res) => {
           'Content-Disposition': `attachment; filename="${fname}"`,
         });
         return res.end(md);
+      }
+      if (path === '/api/export/json' && req.method === 'GET') {
+        const text = await exportQueueFromStore(store);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="ideabox-queue.json"',
+        });
+        return res.end(text);
+      }
+      if (path === '/api/import/json' && req.method === 'POST') {
+        const raw = await new Promise<string>((resolve, reject) => {
+          let raw = '';
+          req.on('data', (c) => (raw += c));
+          req.on('end', () => resolve(raw));
+          req.on('error', reject);
+        });
+        const replace = url.searchParams.get('replace') === 'true';
+        const ideas = await importQueueIntoStore(store, raw, { replace });
+        return sendJson(res, 200, { imported: ideas.length, ideas });
+      }
+      const tagsMatch = path.match(/^\/api\/ideas\/([^/]+)\/tags$/);
+      if (tagsMatch && req.method === 'POST') {
+        const body = await readBody(req);
+        const idea = await addTag(store, tagsMatch[1], body.tag ?? '');
+        if (!idea) return sendJson(res, 404, { error: 'not found' });
+        return sendJson(res, 200, idea);
+      }
+      const tagMatch = path.match(/^\/api\/ideas\/([^/]+)\/tags\/([^/]+)$/);
+      if (tagMatch && req.method === 'DELETE') {
+        const idea = await removeTag(store, tagMatch[1], decodeURIComponent(tagMatch[2]));
+        if (!idea) return sendJson(res, 404, { error: 'not found' });
+        return sendJson(res, 200, idea);
+      }
+      const linksMatch = path.match(/^\/api\/ideas\/([^/]+)\/links$/);
+      if (linksMatch && req.method === 'POST') {
+        const body = await readBody(req);
+        const idea = await addLink(store, linksMatch[1], body);
+        if (!idea) return sendJson(res, 404, { error: 'not found' });
+        return sendJson(res, 201, idea);
+      }
+      const linkMatch = path.match(/^\/api\/ideas\/([^/]+)\/links\/([^/]+)$/);
+      if (linkMatch && req.method === 'DELETE') {
+        const idea = await removeLink(store, linkMatch[1], linkMatch[2]);
+        if (!idea) return sendJson(res, 404, { error: 'not found' });
+        return sendJson(res, 200, idea);
       }
       const cycleMatch = path.match(/^\/api\/ideas\/([^/]+)\/cycle$/);
       if (cycleMatch && req.method === 'POST') {

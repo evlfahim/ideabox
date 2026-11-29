@@ -82,6 +82,28 @@ function render() {
       await api(`/api/ideas/${idea.id}/cycle`, { method: 'POST' });
       load();
     };
+    const actions = document.createElement('div');
+    actions.className = 'idea-actions';
+    const mkBtn = (label, title, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mini-btn'; b.textContent = label; b.title = title;
+      b.onclick = async () => { await fn(); load(); };
+      actions.appendChild(b);
+    };
+    mkBtn('+ tag', 'Add a tag', async () => {
+      const tag = prompt('Tag to add:');
+      if (tag && tag.trim()) await api(`/api/ideas/${idea.id}/tags`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tag: tag.trim() }) });
+    });
+    mkBtn('+ link', 'Add a link', async () => {
+      const url = prompt('Link URL:');
+      if (!url || !url.trim()) return;
+      const label = prompt('Link label (optional):') || url.trim();
+      await api(`/api/ideas/${idea.id}/links`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'url', label, url: url.trim() }) });
+    });
+    mkBtn('delete', 'Delete idea', async () => {
+      if (confirm('Delete this idea?')) await api(`/api/ideas/${idea.id}`, { method: 'DELETE' });
+    });
+    el.appendChild(actions);
     q.appendChild(el);
   }
   $('count').textContent = `${state.ideas.length} idea${state.ideas.length === 1 ? '' : 's'}`;
@@ -129,6 +151,12 @@ $('export-full-btn').addEventListener('click', () => {
   if (state.query) params.set('q', state.query);
   const fname = state.tag ? `ideabox-${state.tag}.md` : 'ideabox-queue.md';
   exportMd(params, fname);
+});
+
+$('export-json-btn').addEventListener('click', async () => {
+  const res = await fetch('/api/export/json');
+  const text = await res.text();
+  downloadMd(text, 'ideabox-queue.json');
 });
 
 $('export-tag-btn').addEventListener('click', () => {
