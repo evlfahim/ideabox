@@ -1,0 +1,115 @@
+const state = { tag: null, query: '', ideas: [] };
+
+const $ = (id) => document.getElementById(id);
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.status === 204 ? null : res.json();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function load() {
+  const params = new URLSearchParams();
+  if (state.tag) params.set('tag', state.tag);
+  if (state.query) params.set('q', state.query);
+  const data = await api('/api/ideas?' + params.toString());
+  state.ideas = data.ideas;
+  render();
+  renderTagFilters();
+}
+
+function renderTagFilters() {
+  const all = new Set();
+  for (const i of state.ideas) for (const t of i.tags) all.add(t);
+  // also fetch all tags across queue for filter chips
+  api('/api/tags').then((d) => {
+    const wrap = $('tag-filters');
+    wrap.innerHTML = '';
+    for (const t of d.tags) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tag-chip' + (state.tag === t ? ' active' : '');
+      b.textContent = '#' + t;
+      b.onclick = () => { state.tag = state.tag === t ? null : t; load(); };
+      wrap.appendChild(b);
+    }
+  });
+}
+
+function render() {
+  const q = $('queue');
+  q.innerHTML = '';
+  if (state.ideas.length === 0) {
+    q.innerHTML = '<div class="empty">No ideas yet. Capture one above.</div>';
+  }
+  for (const idea of state.ideas) {
+    const el = document.createElement('div');
+    el.className = 'idea';
+    el.innerHTML = `
+      <div class="idea-head">
+        <div class="idea-title">${esc(idea.title)}</div>
+        <button class="status-btn ${esc(idea.status)}" title="Click to cycle status">${esc(idea.status)}</button>
+      </div>
+      ${idea.body ? `<div class="idea-body">${esc(idea.body)}</div>` : ''}
+      ${idea.tags.length ? `<div class="idea-tags">${idea.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
+      ${idea.links.length ? `<div class="idea-links">${idea.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>` : ''}
+      <div class="idea-meta">${esc(idea.createdAt.slice(0, 10))}</div>
+    `;
+    el.querySelector('.status-btn').onclick = async () => {
+      await api(`/api/ideas/${idea.id}/cycle`, { method: 'POST' });
+      load();
+    };
+    q.appendChild(el);
+  }
+  $('count').textContent = `${state.ideas.length} idea${state.ideas.length === 1 ? '' : 's'}`;
+}
+
+$('capture-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = $('idea-title').value.trim();
+  if (!title) return;
+  const tags = $('idea-tags').value.split(',').map((s) => s.trim()).filter(Boolean);
+  const url = $('idea-url').value.trim();
+  const body = $('idea-body').value.trim();
+  const links = url ? [{ kind: 'url', label: url, url }] : [];
+  await api('/api/ideas', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, body, tags, links }),
+  });
+  $('idea-title').value = ''; $('idea-body').value = ''; $('idea-tags').value = ''; $('idea-url').value = '';
+  $('idea-title').focus();
+  load();
+});
+
+$('search').addEventListener('input', (e) => { state.query = e.target.value; load(); });
+
+$('export-btn').addEventListener('click', async () => {
+  const params = new URLSearchParams();
+  if (state.tag) params.set('tag', state.tag);
+  if (state.query) params.set('q', state.query);
+  const res = await fetch('/api/export?' + params.toString());
+  const text = await res.text();
+  const blob = new Blob([text], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = state.tag ? `ideabox-${state.tag}.md` : 'ideabox-queue.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    $('capture-form').requestSubmit();
+  } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault();
+    $('search').focus();
+  }
+});
+
+load();

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IdeaBox</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>IdeaBox</h1>
+  <p class="tagline">Local-first idea queue</p>
+</header>
+
+<section id="capture" class="card">
+  <form id="capture-form">
+    <input id="idea-title" type="text" placeholder="Capture an idea… (Ctrl+Enter)" autocomplete="off" required />
+    <input id="idea-body" type="text" placeholder="Details (optional)" autocomplete="off" />
+    <div class="capture-row">
+      <input id="idea-tags" type="text" placeholder="tags, comma separated" autocomplete="off" />
+      <input id="idea-url" type="url" placeholder="url (optional)" autocomplete="off" />
+      <button type="submit">Capture</button>
+    </div>
+  </form>
+</section>
+
+<section class="toolbar card">
+  <input id="search" type="search" placeholder="Search ideas…" autocomplete="off" />
+  <div id="tag-filters" class="tag-filters"></div>
+  <button id="export-btn" type="button">Export .md</button>
+</section>
+
+<main id="queue" class="queue"></main>
+
+<footer>
+  <span id="count"></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
