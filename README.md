@@ -52,12 +52,12 @@ npm run build      # emit dist/
 4. Press **n** to jump straight to the capture box.
 5. Export:
    - **Export queue** — downloads `ideabox-queue.md` (full queue, or the current filter).
-   - **Export tag** — downloads `ideabox-<tag>.md` for the active tag filter.
+   - **Export tag** — downloads `ideabox-<tag>.md` for the active tag filter (respects the search query too).
 6. The stats card shows totals, per-status counts, done ratio and per-tag counts.
 
 ## How to export
 
-- **Markdown**: `GET /api/export` (full queue), `GET /api/export?tag=<tag>`, `GET /api/export?q=<query>`, `GET /api/export?status=<status>`. Response is a `.md` file with YAML frontmatter (title, generated, total, status counts, tags) and one section per idea (status, tags, links).
+- **Markdown**: `GET /api/export` (respects the active tag/search filter in the UI), `GET /api/export?tag=<tag>`, `GET /api/export?q=<query>`, `GET /api/export?status=<status>` — all filters combine. Response is a `.md` file with YAML frontmatter (title, generated, total, status counts, tags) and one section per idea (status, tags, links).
 - **JSON**: the core exports the whole queue via `exportQueue(ideas)` / `importQueue(json)` (see below). The web UI currently exposes markdown export; JSON import/export is available through the core API.
 
 ## Wrapping core as a plugin

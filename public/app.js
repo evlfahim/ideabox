@@ -124,12 +124,18 @@ async function exportMd(params, filename) {
 }
 
 $('export-full-btn').addEventListener('click', () => {
-  exportMd(new URLSearchParams(), 'ideabox-queue.md');
+  const params = new URLSearchParams();
+  if (state.tag) params.set('tag', state.tag);
+  if (state.query) params.set('q', state.query);
+  const fname = state.tag ? `ideabox-${state.tag}.md` : 'ideabox-queue.md';
+  exportMd(params, fname);
 });
 
 $('export-tag-btn').addEventListener('click', () => {
   if (!state.tag) return;
-  exportMd(new URLSearchParams({ tag: state.tag }), `ideabox-${state.tag}.md`);
+  const params = new URLSearchParams({ tag: state.tag });
+  if (state.query) params.set('q', state.query);
+  exportMd(params, `ideabox-${state.tag}.md`);
 });
 
 document.addEventListener('keydown', (e) => {
