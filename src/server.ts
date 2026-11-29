@@ -4,6 +4,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SqliteStore } from './core/sqlite-store.js';
 import { capture, list, cycleStatus } from './core/queue.js';
+import { computeStats } from './core/stats.js';
 import { renderMarkdown } from './core/markdown.js';
 import type { IdeaStatus } from './core/types.js';
 
@@ -58,6 +59,10 @@ const server = createServer(async (req, res) => {
         const body = await readBody(req);
         const idea = await capture(store, body);
         return sendJson(res, 201, idea);
+      }
+      if (path === '/api/stats' && req.method === 'GET') {
+        const ideas = await store.list();
+        return sendJson(res, 200, computeStats(ideas));
       }
       if (path === '/api/tags' && req.method === 'GET') {
         const ideas = await store.list();

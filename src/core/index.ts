@@ -5,3 +5,4 @@ export { SqliteStore } from './sqlite-store.js';
 export * from './queue.js';
 export * from './markdown.js';
 export * from './json.js';
+export * from './stats.js';

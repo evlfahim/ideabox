@@ -40,6 +40,24 @@ function renderTagFilters() {
   });
 }
 
+async function renderStats() {
+  try {
+    const s = await api('/api/stats');
+    const pct = Math.round(s.doneRatio * 100);
+    const tagEntries = Object.entries(s.perTag).sort((a, b) => b[1] - a[1]);
+    $('stats').innerHTML = `
+      <div class="stats-grid">
+        <div><strong>${s.total}</strong><span>total</span></div>
+        <div><strong>${s.active}</strong><span>active</span></div>
+        <div><strong>${s.byStatus.done}</strong><span>done</span></div>
+        <div><strong>${pct}%</strong><span>done ratio</span></div>
+      </div>
+      <div class="stats-status">${Object.entries(s.byStatus).filter(([, n]) => n > 0).map(([k, n]) => `<span class="stat-pill ${esc(k)}">${esc(k)}: ${n}</span>`).join('')}</div>
+      ${tagEntries.length ? `<div class="stats-tags">${tagEntries.map(([t, n]) => `<span class="tag">#${esc(t)} ×${n}</span>`).join('')}</div>` : ''}
+    `;
+  } catch {}
+}
+
 function render() {
   const q = $('queue');
   q.innerHTML = '';
@@ -66,6 +84,7 @@ function render() {
     q.appendChild(el);
   }
   $('count').textContent = `${state.ideas.length} idea${state.ideas.length === 1 ? '' : 's'}`;
+  renderStats();
 }
 
 $('capture-form').addEventListener('submit', async (e) => {
@@ -103,6 +122,11 @@ $('export-btn').addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+    e.preventDefault();
+    $('idea-title').focus();
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
     $('capture-form').requestSubmit();
