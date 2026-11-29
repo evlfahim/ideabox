@@ -42,3 +42,7 @@ Core logic (capture, status transitions, tags, search, export) lives in a framew
 - [x] 9. Add stats view (counts by status, idea-to-done ratio, per-tag counts) and a keyboard shortcut for quick capture
 - [x] 10. Add per-tag and full-queue markdown export buttons; verify exported files render correctly in a markdown viewer
 - [x] 11. Write README: what it is, how to run locally, how to export, and how to wrap core as a plugin (import src/core, provide a store adapter, render your own UI)
+- [ ] 12. Make 'Export queue' respect the active tag/search filter and 'Export tag' respect search
+- [ ] 13. Add HTTP endpoints for JSON import/export (and expose add-tag/add-link/delete in the UI)
+- [ ] 14. Render status_counts as a proper YAML map in markdown frontmatter
+- [ ] 15. Add a small HTTP smoke test for server.ts and sanitize error responses
