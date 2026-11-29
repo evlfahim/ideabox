@@ -31,7 +31,7 @@ TypeScript + Node (Express or plain node http) with a static web UI, SQLite (bet
 Core logic (capture, status transitions, tags, search, export) lives in a framework-free TypeScript module (src/core/) with no DOM or HTTP imports; the web UI and any plugin wrapper (e.g. a browser extension or Obsidian plugin) call the same core functions, so the plugin is a thin adapter over core
 
 ## Steps
-- [ ] 1. Scaffold project: npm init, TypeScript, vitest, and a src/core directory; run npm test to confirm the harness works
+- [x] 1. Scaffold project: npm init, TypeScript, vitest, and a src/core directory; run npm test to confirm the harness works
 - [ ] 2. Define the data model (Idea: id, title, body, tags, links, status, createdAt, updatedAt) and a storage adapter interface (src/core/store.ts) with an in-memory implementation
 - [ ] 3. Implement core capture, list, get, update-status, add-tag, add-link, and search functions with unit tests
 - [ ] 4. Implement markdown export: render a queue (or filtered subset) to a single .md file with frontmatter, status, tags and links; add tests for the renderer
