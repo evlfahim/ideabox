@@ -34,7 +34,7 @@ Core logic (capture, status transitions, tags, search, export) lives in a framew
 - [x] 1. Scaffold project: npm init, TypeScript, vitest, and a src/core directory; run npm test to confirm the harness works
 - [x] 2. Define the data model (Idea: id, title, body, tags, links, status, createdAt, updatedAt) and a storage adapter interface (src/core/store.ts) with an in-memory implementation
 - [x] 3. Implement core capture, list, get, update-status, add-tag, add-link, and search functions with unit tests
-- [ ] 4. Implement markdown export: render a queue (or filtered subset) to a single .md file with frontmatter, status, tags and links; add tests for the renderer
+- [x] 4. Implement markdown export: render a queue (or filtered subset) to a single .md file with frontmatter, status, tags and links; add tests for the renderer
 - [ ] 5. Implement JSON import/export of the whole queue; add tests
 - [ ] 6. Build the SQLite-backed store (better-sqlite3) implementing the same adapter interface; run the same core tests against it
 - [ ] 7. Build a minimal web UI (static HTML/JS) with capture box, queue list, status cycling, tag filter, search box, and export button
