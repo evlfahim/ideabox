@@ -35,6 +35,7 @@ function renderTagFilters() {
       b.className = 'tag-chip' + (state.tag === t ? ' active' : '');
       b.textContent = '#' + t;
       b.onclick = () => { state.tag = state.tag === t ? null : t; load(); };
+      $('export-tag-btn').disabled = !state.tag;
       wrap.appendChild(b);
     }
   });
@@ -107,18 +108,28 @@ $('capture-form').addEventListener('submit', async (e) => {
 
 $('search').addEventListener('input', (e) => { state.query = e.target.value; load(); });
 
-$('export-btn').addEventListener('click', async () => {
-  const params = new URLSearchParams();
-  if (state.tag) params.set('tag', state.tag);
-  if (state.query) params.set('q', state.query);
-  const res = await fetch('/api/export?' + params.toString());
-  const text = await res.text();
+function downloadMd(text, filename) {
   const blob = new Blob([text], { type: 'text/markdown' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = state.tag ? `ideabox-${state.tag}.md` : 'ideabox-queue.md';
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+async function exportMd(params, filename) {
+  const res = await fetch('/api/export?' + params.toString());
+  const text = await res.text();
+  downloadMd(text, filename);
+}
+
+$('export-full-btn').addEventListener('click', () => {
+  exportMd(new URLSearchParams(), 'ideabox-queue.md');
+});
+
+$('export-tag-btn').addEventListener('click', () => {
+  if (!state.tag) return;
+  exportMd(new URLSearchParams({ tag: state.tag }), `ideabox-${state.tag}.md`);
 });
 
 document.addEventListener('keydown', (e) => {

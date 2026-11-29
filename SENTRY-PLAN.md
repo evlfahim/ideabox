@@ -40,5 +40,5 @@ Core logic (capture, status transitions, tags, search, export) lives in a framew
 - [x] 7. Build a minimal web UI (static HTML/JS) with capture box, queue list, status cycling, tag filter, search box, and export button
 - [x] 8. Wire the UI to the core via a small local HTTP API (node server); verify capture → list → status change → export in the browser
 - [x] 9. Add stats view (counts by status, idea-to-done ratio, per-tag counts) and a keyboard shortcut for quick capture
-- [ ] 10. Add per-tag and full-queue markdown export buttons; verify exported files render correctly in a markdown viewer
+- [x] 10. Add per-tag and full-queue markdown export buttons; verify exported files render correctly in a markdown viewer
 - [ ] 11. Write README: what it is, how to run locally, how to export, and how to wrap core as a plugin (import src/core, provide a store adapter, render your own UI)

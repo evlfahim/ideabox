@@ -81,9 +81,11 @@ const server = createServer(async (req, res) => {
           query: url.searchParams.get('q') ?? undefined,
           status: (url.searchParams.get('status') as IdeaStatus | null) ?? undefined,
         });
+        const tag = url.searchParams.get('tag');
+        const fname = tag ? `ideabox-${tag}.md` : 'ideabox-queue.md';
         res.writeHead(200, {
           'Content-Type': 'text/markdown; charset=utf-8',
-          'Content-Disposition': 'attachment; filename="ideabox-queue.md"',
+          'Content-Disposition': `attachment; filename="${fname}"`,
         });
         return res.end(md);
       }
