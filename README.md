@@ -1,8 +1,25 @@
 # IdeaBox
 
-A local-first idea queue that treats every capture as a triaged item with status, tags and links, and exports to markdown in one click — built to be the fast capture-and-ship layer note apps lack.
+**A local-first idea queue that treats every capture as a triaged item — status, tags and links — and exports to markdown in one click.**
 
 No account, no network, no telemetry. Ideas live in a local SQLite file (or in memory) and export to plain markdown/JSON you own.
+
+![IdeaBox desktop](docs/screenshots/desktop.png)
+
+![IdeaBox mobile](docs/screenshots/mobile.png)
+
+## Why IdeaBox
+
+Note apps are writing-first; IdeaBox is queue-first. Every idea is a triaged item with a status, tags and links, and the core loop is capture → triage → ship, not capture → file → forget.
+
+| Alternative | What it does | Where IdeaBox wins |
+| --- | --- | --- |
+| OpenNapse | Adds explicit queue triage and markdown export | IdeaBox makes triage + export the core loop, with a keyboard-driven UI |
+| Madhav | Web-first, no desktop install | IdeaBox runs locally with no account or network dependency |
+| Linggan-Clipboard | Structured clipboard blocks | IdeaBox treats ideas as a queue with status, not clipboard entries |
+| Brain-OS | Full system | IdeaBox is a single-file queue, not a full system |
+| FloatNote | Writing-first | IdeaBox is queue-first: status, tags, links, export |
+| idea-tracker | Basic tracker | IdeaBox adds richer UI, links, stats and one-click export |
 
 ## Features
 
@@ -17,11 +34,9 @@ No account, no network, no telemetry. Ideas live in a local SQLite file (or in m
 - Whole-queue JSON import/export
 - Plugin-ready core: framework-free TypeScript module (`src/core/`) with no DOM or HTTP imports
 
-## Requirements
+## Install and run
 
-- Node.js 20+ (developed on Node 22)
-
-## Run locally
+Requires Node.js 20+ (developed on Node 22).
 
 ```bash
 npm install
@@ -36,10 +51,10 @@ Environment variables:
 - `PORT` — port to listen on (default `3000`)
 - `IDEABOX_DB` — path to the SQLite database file (default `./ideabox.db`)
 
-Development:
+## Tests
 
 ```bash
-npm test           # vitest suite
+npm test           # vitest suite (unit + store-conformance + sqlite + HTTP smoke)
 npm run typecheck  # tsc --noEmit
 npm run build      # emit dist/
 ```
@@ -60,7 +75,7 @@ npm run build      # emit dist/
 - **Markdown**: `GET /api/export` (respects the active tag/search filter in the UI), `GET /api/export?tag=<tag>`, `GET /api/export?q=<query>`, `GET /api/export?status=<status>` — all filters combine. Response is a `.md` file with YAML frontmatter (title, generated, total, status counts, tags) and one section per idea (status, tags, links).
 - **JSON**: the web UI has an **Export JSON** button (`GET /api/export/json`) that downloads the whole queue as JSON. Import via `POST /api/import/json` (body = queue JSON, `?replace=true` to replace the queue). The core also exposes `exportQueue(ideas)` / `importQueue(json)` directly.
 
-## Wrapping core as a plugin
+## How to become a plugin
 
 The core (`src/core/`) is framework-free: no DOM, no HTTP, no Node-only imports beyond `node:crypto`/`node:path` in the SQLite store. Any UI — a browser extension, an Obsidian plugin, a CLI — can drive it.
 
