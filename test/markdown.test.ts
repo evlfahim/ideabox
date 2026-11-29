@@ -67,3 +67,15 @@ describe('renderMarkdown', () => {
     expect(md.match(/---/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('status_counts YAML map', () => {
+  it('renders status_counts as a YAML map', () => {
+    const md = renderMarkdown([idea({ status: 'inbox' }), idea({ id: '2', status: 'done' }), idea({ id: '3', status: 'done' })]);
+    expect(md).toContain('status_counts:\n  done: 2\n  inbox: 1');
+    expect(md).not.toContain('status_counts: "');
+  });
+  it('renders empty status_counts as {}', () => {
+    const md = renderMarkdown([]);
+    expect(md).toContain('status_counts: {}');
+  });
+});

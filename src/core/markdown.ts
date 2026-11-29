@@ -54,7 +54,13 @@ export function renderMarkdown(ideas: Idea[], opts: MarkdownExportOptions = {}):
   if (opts.status) fm.push(`status: ${fmString(opts.status)}`);
   if (opts.tag) fm.push(`tag: ${fmString(opts.tag)}`);
   if (opts.query) fm.push(`query: ${fmString(opts.query)}`);
-  fm.push(`status_counts: ${fmString(JSON.stringify(counts))}`);
+  const countKeys = Object.keys(counts).sort();
+  if (countKeys.length === 0) {
+    fm.push('status_counts: {}');
+  } else {
+    fm.push('status_counts:');
+    for (const k of countKeys) fm.push(`  ${k}: ${counts[k]}`);
+  }
   if (tagList.length) fm.push(`tags: ${fmString(tagList.join(', '))}`);
   fm.push('---');
 
