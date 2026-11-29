@@ -1,0 +1,1 @@
+- 2026-11-29 21:19 Step 1 done: Scaffolded IdeaBox: package.json (ESM, TS, vitest), tsconfig.json (strict, ES2022, dist output), src/core/index.ts placeholder, smoke test. npm test passes (1/1), typecheck and build succeed.
