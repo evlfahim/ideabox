@@ -36,7 +36,7 @@ Core logic (capture, status transitions, tags, search, export) lives in a framew
 - [x] 3. Implement core capture, list, get, update-status, add-tag, add-link, and search functions with unit tests
 - [x] 4. Implement markdown export: render a queue (or filtered subset) to a single .md file with frontmatter, status, tags and links; add tests for the renderer
 - [x] 5. Implement JSON import/export of the whole queue; add tests
-- [ ] 6. Build the SQLite-backed store (better-sqlite3) implementing the same adapter interface; run the same core tests against it
+- [x] 6. Build the SQLite-backed store (better-sqlite3) implementing the same adapter interface; run the same core tests against it
 - [ ] 7. Build a minimal web UI (static HTML/JS) with capture box, queue list, status cycling, tag filter, search box, and export button
 - [ ] 8. Wire the UI to the core via a small local HTTP API (node server); verify capture → list → status change → export in the browser
 - [ ] 9. Add stats view (counts by status, idea-to-done ratio, per-tag counts) and a keyboard shortcut for quick capture
